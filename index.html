@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عالم المهن المبدع</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-shadow: 0 12px 0 rgba(0,0,0,0.1);
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f0f4f8;
+            background-image: 
+                radial-gradient(#cbd5e1 1px, transparent 1px),
+                radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 550px;
+            perspective: 1000px;
+        }
+
+        .main-card {
+            background: white;
+            border: 4px solid #334155;
+            border-radius: 40px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 0 #cbd5e1;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .image-container {
+            width: 160px;
+            height: 160px;
+            margin: -90px auto 30px;
+            background: #ffffff;
+            border: 4px solid #334155;
+            border-radius: 35% 65% 65% 35% / 30% 30% 70% 70%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 0 #e2e8f0;
+            animation: blob 5s infinite alternate;
+            font-size: 80px;
+        }
+
+        @keyframes blob {
+            0% { border-radius: 35% 65% 65% 35% / 30% 30% 70% 70%; }
+            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #334155;
+            border-radius: 20px;
+            padding: 18px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #334155;
+            box-shadow: 0 6px 0 #334155;
+            transition: all 0.2s ease;
+            position: relative;
+            top: 0;
+        }
+
+        .option-btn:hover {
+            top: -2px;
+            box-shadow: 0 8px 0 #334155;
+            background: #f8fafc;
+        }
+
+        .option-btn:active {
+            top: 4px;
+            box-shadow: 0 2px 0 #334155;
+        }
+
+        .option-btn.correct {
+            background: #4ade80 !important;
+            color: white !important;
+            border-color: #166534 !important;
+            box-shadow: 0 6px 0 #166534 !important;
+        }
+
+        .option-btn.wrong {
+            background: #fb7185 !important;
+            color: white !important;
+            border-color: #9f1239 !important;
+            box-shadow: 0 6px 0 #9f1239 !important;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 2px solid #334155;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #38bdf8;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper px-4">
+        <!-- شريط المعلومات العلوي -->
+        <div class="flex justify-between items-end mb-6">
+            <div>
+                <p class="text-slate-500 font-bold text-sm mb-1 uppercase tracking-wider">النقاط الحالية</p>
+                <div class="bg-white border-2 border-slate-700 px-4 py-1 rounded-full flex items-center gap-2 shadow-sm">
+                    <span class="text-yellow-400 text-xl">⭐</span>
+                    <span id="score" class="text-xl font-black text-slate-700">0</span>
+                </div>
+            </div>
+            <div class="text-right">
+                <p id="levelCount" class="text-slate-700 font-black text-lg">المستوى 1</p>
+                <div class="progress-container w-32">
+                    <div id="progressBar" class="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- البطاقة الرئيسية -->
+        <div id="gameCard" class="main-card">
+            <div id="visualBox" class="image-container floating">
+                ❓
+            </div>
+            
+            <div class="mb-10">
+                <h2 id="riddle" class="text-2xl font-black text-slate-800 leading-snug">
+                    ...جاري تحميل اللغز
+                </h2>
+            </div>
+
+            <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- الأزرار تولد هنا -->
+            </div>
+
+            <!-- رسالة التغذية الراجعة -->
+            <div id="feedback" class="mt-8 h-8 font-bold text-lg transition-all duration-300 opacity-0">
+            </div>
+        </div>
+
+        <!-- شاشة النهاية -->
+        <div id="finalScreen" class="hidden main-card text-center">
+            <div class="text-8xl mb-6">👑</div>
+            <h2 class="text-4xl font-black text-slate-800 mb-2">ممتاز يا بطل!</h2>
+            <p class="text-slate-500 text-lg mb-8">لقد اكتشفت جميع المهن بنجاح</p>
+            
+            <div class="bg-sky-50 border-2 border-sky-200 p-6 rounded-3xl mb-8">
+                <p class="text-slate-600 font-bold mb-1">مجموع النجوم</p>
+                <p id="finalScore" class="text-5xl font-black text-sky-600">0</p>
+            </div>
+
+            <button onclick="location.reload()" class="option-btn w-full bg-sky-400 text-white border-sky-600 shadow-[0_6px_0_#0284c7] hover:bg-sky-500">
+                العب مرة أخرى
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const gameData = [
+            { r: "أنظم السير وأساعد الناس لأحافظ على الأمان والهدوء.", o: ["إطفائي", "شرطي", "طيار", "مسعف"], c: 1, i: "👮‍♂️", bg: "#e0f2fe" },
+            { r: "أركض في الملعب الواسع، أسجل الأهداف ببراعة وأسمع هتافات الجمهور.", o: ["عداء", "مدرب", "لاعب كرة قدم", "سباح"], c: 2, i: "⚽", bg: "#dcfce7" },
+            { r: "أمسك كاميرتي وأقتنص أجمل اللحظات، أجعل الذكريات تدوم للأبد بصور رائعة.", o: ["رسام", "مصور", "صحفي", "مخرج"], c: 1, i: "📸", bg: "#fef9c3" },
+            { r: "أسرح بخيالي وأكتب قصصاً وحكايات مشوقة، قلمي هو صديقي الذي يملأ الكتب والصفحات.", o: ["قارئ", "شاعر", "كاتب", "ناشر"], c: 2, i: "✍️", bg: "#fae8ff" },
+            { r: "أعالج الحيوانات اللطيفة.", o: ["مزارع", "طبيب بيطري", "عالم بيئة", "حارس غابة"], c: 1, i: "🐾", bg: "#f0fdf4" },
+            { r: "أرتدي الرداء الأسود في المحكمة، وأدافع عن الحقوق بالعدل والقانون.", o: ["كاتب", "قاضي", "محامي", "شرطي"], c: 2, i: "⚖️", bg: "#f1f5f9" },
+            { r: "أفحص أسنانك بدقة، أعالج الآلام وأجعل ابتسامتك مشرقة وبيضاء.", o: ["طبيب أسنان", "حلاق", "ممرض", "جراح"], c: 0, i: "🦷", bg: "#ecfeff" },
+            { r: "أرسم خرائط المباني، وأصمم بيوتاً جميلة وقوية يسكنها الناس بأمان.", o: ["بناء", "مهندس معماري", "رسام", "نجار"], c: 1, i: "🏗️", bg: "#fff7ed" },
+            { r: "أقف أمام الشاشة لساعات، أصنع برامج وألعاباً ذكية بأكواد معقدة.", o: ["كاتب", "مبرمج حاسوب", "مصمم", "مهندس"], c: 1, i: "💻", bg: "#e0e7ff" },
+            { r: "أرتدي القبعة البيضاء، وأطبخ أشهى المأكولات في المطاعم الكبيرة.", o: ["خباز", "نادل", "طباخ", "جزار"], c: 2, i: "👨‍🍳", bg: "#fff1f2" },
+            { r: "أقرأ الوصفة الطبية بذكاء، وأعطيك الدواء الصحيح لتشفى وتصبح بخير.", o: ["طبيب", "صيدلي", "كيميائي", "مخبري"], c: 1, i: "💊", bg: "#f0f9ff" },
+            { r: "أشرح الدروس بوضوح، وأعلمكم القراءة والكتابة لأبني عقولكم.", o: ["معلم/ة", "مدير", "كاتب", "أمين مكتبة"], c: 0, i: "👨‍🏫", bg: "#fdf4ff" },
+            { r: "أستخدم سماعتي الطبية لأسمع دقات قلبك وأطمئن على صحتك دائماً.", o: ["ممرض", "طبيب", "طباخ", "مسعف"], c: 1, i: "🩺", bg: "#f0fdfa" },
+            { r: "أقص الشعر وأصففه بمهارة، لأجعل مظهرك يبدو أنيقاً ومرتباً.", o: ["خياط", "مصور", "حلاق", "بائع"], c: 2, i: "💈", bg: "#fafaf9" },
+            { r: "أزرع بذور الأرض، وأسقيها لأحصد الخضار والفاكهة التي تأكلونها.", o: ["مزارع", "حطاب", "بستاني", "راعي"], c: 0, i: "👨‍🌾", bg: "#f7fee7" },
+            { r: "أحمل الفرشاة والألوان، وأرسم لوحات فنية رائعة تعبر عن الجمال.", o: ["خطاط", "رسام", "مهندس ديكور", "مصور"], c: 1, i: "🎨", bg: "#fffaf5" }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        function updateUI() {
+            const data = gameData[currentIdx];
+            const riddleEl = document.getElementById('riddle');
+            const visualBox = document.getElementById('visualBox');
+            const grid = document.getElementById('optionsGrid');
+            const feedback = document.getElementById('feedback');
+
+            // تحديث النصوص
+            riddleEl.innerText = data.r;
+            visualBox.innerText = "❓";
+            visualBox.style.background = "white";
+            document.getElementById('levelCount').innerText = `المستوى ${currentIdx + 1}`;
+            document.getElementById('progressBar').style.width = `${((currentIdx) / gameData.length) * 100}%`;
+            
+            feedback.classList.add('opacity-0');
+            grid.innerHTML = '';
+
+            // إنشاء الخيارات
+            const options = data.o.map((text, i) => ({ text, isCorrect: i === data.c }));
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt.text;
+                btn.onclick = () => checkAnswer(opt.isCorrect, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(isCorrect, btn) {
+            const btns = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            const visualBox = document.getElementById('visualBox');
+            const data = gameData[currentIdx];
+
+            btns.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                score += 10;
+                document.getElementById('score').innerText = score;
+                btn.classList.add('correct');
+                visualBox.innerText = data.i;
+                visualBox.style.background = data.bg;
+                
+                feedback.innerText = "إجابة عبقرية! ✨";
+                feedback.className = "mt-8 font-bold text-lg text-green-500 opacity-100";
+                createConfetti();
+            } else {
+                btn.classList.add('wrong');
+                feedback.innerText = "حاول مرة أخرى في المستوى القادم! 💡";
+                feedback.className = "mt-8 font-bold text-lg text-rose-500 opacity-100";
+            }
+
+            setTimeout(() => {
+                currentIdx++;
+                if (currentIdx < gameData.length) {
+                    updateUI();
+                } else {
+                    showFinal();
+                }
+            }, 1800);
+        }
+
+        function createConfetti() {
+            for(let i=0; i<20; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + '%';
+                c.style.top = '0px';
+                c.style.backgroundColor = ['#ffd700', '#38bdf8', '#4ade80', '#fb7185'][Math.floor(Math.random()*4)];
+                document.body.appendChild(c);
+                
+                const anim = c.animate([
+                    { transform: `translateY(0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translateY(100vh) rotate(${Math.random()*360}deg)`, opacity: 0 }
+                ], { duration: 1000 + Math.random()*1000, easing: 'ease-out' });
+                
+                anim.onfinish = () => c.remove();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('gameCard').classList.add('hidden');
+            document.getElementById('finalScreen').classList.remove('hidden');
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('progressBar').style.width = "100%";
+        }
+
+        window.onload = updateUI;
+    </script>
+</body>
+</html>
